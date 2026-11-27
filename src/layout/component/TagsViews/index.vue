@@ -38,7 +38,7 @@
       <el-icon><ArrowRight /></el-icon>
     </span>
     <!-- 刷新图标 -->
-    <span class="tags-action-btn tags-refresh-btn">
+    <span class="tags-action-btn tags-refresh-btn" @click="refreshSelectedTag(selectedTag)">
       <el-icon><RefreshRight /></el-icon>刷新
     </span>
 
@@ -340,6 +340,7 @@ function closeMenu() {
     border: 1px solid #d8dce5;
     font-size: 12px;
     color: #303133;
+    cursor: pointer;
   }
 
   .contextmenu {

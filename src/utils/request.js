@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { getToken } from './auth'
-
+import { tansParams } from '@/utils/common'
 const service = axios.create({
   baseURL: '/api',
   timeout: 10000,
@@ -19,6 +19,13 @@ service.interceptors.request.use(
     if (getToken() && !isToken) {
       config.headers['Authorization'] = 'Bearer' + getToken()
     }
+    //get请求
+    if (config.method === 'get' && config.params) {
+      let url = config.url + '?' + tansParams(config.params)
+      url = url.slice(0, -1)
+      config.params = {}
+      config.url = url
+    }
     return config
   },
   (error) => Promise.reject(error),
@@ -32,6 +39,9 @@ service.interceptors.response.use(
       ElMessage({ message: msg, type: 'error' })
       return Promise.reject(new Error(message))
     } else {
+      if (res.config.responseType === 'blob') {
+        return Promise.resolve({ data: res.data, headers: res.headers })
+      }
       return Promise.resolve(res.data)
     }
   },

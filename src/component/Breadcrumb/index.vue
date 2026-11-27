@@ -43,7 +43,6 @@ function getBreadcrumb() {
     matched = [{ path: '/index', meta: { title: '首页' } }].concat(matched)
   }
   levelList.value = matched.filter((item) => item.meta && item.meta.title)
-  console.dir(levelList)
 }
 
 //判断matched是否以首页开头

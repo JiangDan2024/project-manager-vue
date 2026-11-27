@@ -49,17 +49,6 @@
 </template>
 
 <script setup>
-import {
-  ref,
-  onBeforeMount,
-  onMounted,
-  onBeforeUpdate,
-  onUpdated,
-  onBeforeUnmount,
-  onUnmounted,
-  onActivated,
-  onDeactivated,
-} from 'vue'
 import Cookies from 'js-cookie'
 import useUserStore from '@/stores/modules/user'
 import { useRoute, useRouter } from 'vue-router'
@@ -73,8 +62,8 @@ const router = useRouter()
 const { proxy } = getCurrentInstance()
 
 const loginForm = ref({
-  userName: 'admin',
-  password: 'admin123',
+  userName: 'zhangsan',
+  password: '123456',
   code: '',
   uuid: '',
 })
@@ -149,16 +138,6 @@ const props = defineProps({})
 
 // 响应式变量
 const data = ref(null)
-
-// ================== 生命周期钩子 ==================
-onBeforeMount(() => {}) // 组件挂载前
-onMounted(() => {}) // 组件挂载完成
-onBeforeUpdate(() => {}) // 组件更新前
-onUpdated(() => {}) // 组件更新完成
-onBeforeUnmount(() => {}) // 组件卸载前
-onUnmounted(() => {}) // 组件卸载完成
-onActivated(() => {}) // 被 keep-alive 缓存的组件激活时
-onDeactivated(() => {}) // 被 keep-alive 缓存的组件停用时
 </script>
 
 <style scoped>

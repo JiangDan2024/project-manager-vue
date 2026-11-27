@@ -1,6 +1,7 @@
 // 引入其他组件的样式
 @use './sidebar.scss';
 @use './element-ui.scss';
+@use './public.scss';
 /* 去除浏览器默认的内外边距 */
 * {
   margin: 0;

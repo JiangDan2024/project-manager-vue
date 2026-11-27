@@ -1,0 +1,63 @@
+.total-container {
+  margin: 10px;
+  //分页组件样式
+  .page-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+}
+.btn-container {
+  display: flex;
+  margin-bottom: 10px;
+  .right-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+    .el-button {
+      margin: 0;
+    }
+  }
+}
+.first-checkbox {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  .table-checkbox {
+    margin-left: 10px;
+    width: 85px;
+    overflow: hidden;
+  }
+  .table-width {
+    font-size: 14px;
+    font-weight: 500;
+    width: 50px;
+    overflow: hidden;
+  }
+}
+.all-checkbox {
+  display: flex;
+  justify-content: space-around;
+  .el-checkbox {
+    width: 85px;
+    overflow: hidden;
+  }
+  .table-width {
+    width: 50px;
+    overflow: hidden;
+  }
+}
+//表头样式
+.el-table__header-wrapper .el-table__header tr th {
+  background-color: #fafafa;
+  color: #515a6e;
+}
+.table-operation-btn {
+  margin-left: 10px;
+}
+
+//抽屉表头样式
+.el-drawer__header {
+  margin: 0;
+}
