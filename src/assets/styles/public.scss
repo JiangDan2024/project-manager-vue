@@ -1,11 +1,11 @@
 .total-container {
   margin: 10px;
   //分页组件样式
-  .page-container {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-  }
+}
+.page-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
 }
 .btn-container {
   display: flex;
@@ -60,4 +60,10 @@
 //抽屉表头样式
 .el-drawer__header {
   margin: 0;
+}
+
+.view-title {
+  color: #6379bb;
+  border-bottom: 1px solid #ddd;
+  font-weight: 400;
 }

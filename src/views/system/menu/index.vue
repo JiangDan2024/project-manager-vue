@@ -2,7 +2,7 @@
   <div class="total-container">
     <!-- 搜索区 -->
     <div class="search-container" v-if="showSearchForm">
-      <el-form :inline="true" v-model="searchForm">
+      <el-form :inline="true" :model="searchForm" ref="queryRef">
         <el-form-item label="菜单名称" prop="menuName">
           <el-input
             v-model="searchForm.menuName"
@@ -24,7 +24,7 @@
           <el-button type="primary" @click="getList"
             ><el-icon><Search /></el-icon>搜索</el-button
           >
-          <el-button
+          <el-button @click="resetQuery"
             ><el-icon><Refresh /></el-icon>重置</el-button
           >
         </el-form-item>
@@ -67,6 +67,7 @@
           :row-class-name="taskRowClass"
           :expand-row-keys="expandKeys"
           @expand-change="expandChange"
+          v-loading="loading"
         >
           <el-table-column label="菜单名称" prop="menuName">
             <template #default="scope">
@@ -117,7 +118,6 @@
                 :props="treeOptionProps"
                 check-strictly="true"
               />
-              <el-divider />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -272,9 +272,13 @@ const rules = ref({
 })
 const { proxy } = getCurrentInstance()
 const showSearchForm = ref(true)
+const loading = ref(false)
 function getList() {
+  loading.value = true
   getMenuList(searchForm.value).then((res) => {
+    loading.value = false
     menuList.value = res.data
+    addAllKeys(menuList.value)
   })
 }
 //设置目录类型的文字
@@ -342,6 +346,10 @@ function rowDragInit() {
 
       const current = currentArray.splice(oldIndex, 1)[0]
       currentArray.splice(newIndex, 0, current)
+      //更新排序
+      for (let i = 0; i < currentArray.length; i++) {
+        currentArray[i].orderNum = i
+      }
       const tempData = JSON.parse(JSON.stringify(menuList.value))
       menuList.value = []
       nextTick(() => {
@@ -388,18 +396,34 @@ function expandChange(row, flag) {
 }
 //展开所有或全部折叠
 function expendAllOrNot() {
-  if (expandKeys.value.length === menuList.value.length) {
+  if (expandKeys.value.length === 0) {
+    //展开
+    addAllKeys(menuList.value)
+  } else {
     //折叠
     expandKeys.value = []
-  } else {
-    let keys = []
-    menuList.value.forEach((x) => {
-      keys.push(x.menuId)
-    })
-    expandKeys.value = keys
   }
 }
-
+//展开所有菜单
+function addAllKeys(list) {
+  list.forEach((x) => {
+    addExpandKey(x.menuId)
+    if (x.children && x.children.length > 0) {
+      addAllKeys(x.children)
+    }
+  })
+}
+//新增一个展开的菜单
+function addExpandKey(key) {
+  const index = expandKeys.value.findIndex((x) => x === key)
+  if (index === -1) {
+    //不存在
+    expandKeys.value.push(key)
+  } else {
+    //已存在，不添加
+    return
+  }
+}
 //打开新增弹框
 function handleAdd() {
   open.value = true
@@ -426,33 +450,37 @@ function selected(name) {
 }
 //提交表单
 function handleSubmit() {
-  if (form.value.menuId) {
-    //编辑
-    editMenu(form.value).then((res) => {
-      //关闭表单
-      cancel()
-      //刷新数据
-      getList()
-      //提示修改成功！
-      ElMessage({
-        message: '修改成功！',
-        type: 'success',
-      })
-    })
-  } else {
-    //新增
-    addMenu(form.value).then((res) => {
-      //关闭表单
-      cancel()
-      //刷新数据
-      getList()
-      //提示新增成功！
-      ElMessage({
-        message: '新增成功！',
-        type: 'success',
-      })
-    })
-  }
+  proxy.$refs['menuRef'].validate((valid) => {
+    if (valid) {
+      if (form.value.menuId) {
+        //编辑
+        editMenu(form.value).then((res) => {
+          //关闭表单
+          cancel()
+          //刷新数据
+          getList()
+          //提示修改成功！
+          ElMessage({
+            message: '修改成功！',
+            type: 'success',
+          })
+        })
+      } else {
+        //新增
+        addMenu(form.value).then((res) => {
+          //关闭表单
+          cancel()
+          //刷新数据
+          getList()
+          //提示新增成功！
+          ElMessage({
+            message: '新增成功！',
+            type: 'success',
+          })
+        })
+      }
+    }
+  })
 }
 //取消 关闭重置表单
 function cancel() {
@@ -516,9 +544,6 @@ function deleteMenu(row) {
 }
 //保存排序
 function saveSort() {
-  for (let i = 0; i < menuList.value.length; i++) {
-    menuList.value[i].orderNum = i
-  }
   updateSort(menuList.value).then((res) => {
     ElMessage({
       message: '保存成功！',
@@ -527,9 +552,15 @@ function saveSort() {
     getList()
   })
 }
+//重置查询表单
+function resetQuery() {
+  proxy.resetForm('queryRef')
+  getList()
+}
 onMounted(() => {
   rowDragInit()
   getList()
+  expendAllOrNot()
 })
 </script>
 <style scoped>

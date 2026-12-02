@@ -1,208 +1,212 @@
 <template>
-  <div class="total-container">
+  <div>
     <!-- 组织架构 -->
-    <div class="dept-container"></div>
-    <!-- 搜索 -->
-    <div class="search-container" v-if="searchVisible">
-      <el-form
-        :inline="true"
-        :model="searchForm"
-        class="search-form"
-        label-width="68px"
-        ref="queryRef"
-      >
-        <el-form-item label="用户名称" prop="keyword">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入用户名称"
-            clearable
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item label="手机号码" prop="phoneNumber">
-          <el-input
-            v-model="searchForm.phoneNumber"
-            placeholder="请输入手机号码"
-            clearable
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="请选择用户状态"
-            clearable
-            style="width: 240px"
-          >
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="创建时间">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            :size="size"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="getList"
-            ><el-icon><Search /></el-icon>搜索</el-button
-          >
-          <el-button @click="resetSearchhForm"
-            ><el-icon><Refresh /></el-icon>重置</el-button
-          >
-        </el-form-item>
-      </el-form>
+    <div class="dept-container">
+      <group-tree @closeSide="closeSide" @clickDept="clickDept"></group-tree>
     </div>
-    <!-- 用户列表 -->
-    <div class="list-table">
-      <!-- 功能按键 -->
-      <div class="btn-container" style="display: flex">
-        <el-row :gutter="10">
-          <el-col :span="1.5">
-            <el-button type="primary" plain @click="handleAdd"
-              ><el-icon><Plus /></el-icon>新增</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              type="success"
-              plain
-              :disabled="selectionList.length !== 1"
-              @click="handleEdit"
-              ><el-icon><Edit /></el-icon>修改</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              type="danger"
-              plain
-              :disabled="selectionList.length === 0"
-              @click="handleDelete"
-              ><el-icon><Delete /></el-icon>删除</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="info" plain @click="openImport"
-              ><el-icon><Upload /></el-icon>导入</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="warning" plain @click="handleExport"
-              ><el-icon><Download /></el-icon>导出</el-button
-            >
-          </el-col>
-        </el-row>
-        <!-- 右侧工具栏 -->
-        <right-toolbar
-          class="right-toolbar"
-          v-model:columns="columns"
-          v-model:searchVisible="searchVisible"
-          storageKey="project-man-user-table-config"
-          ref="right-toolbar"
-          @queryTable="getList"
-        />
-      </div>
-      <!-- 表格 -->
-      <div class="table-container">
-        <el-table
-          :data="userList"
-          border
-          style="width: 100%"
-          @selection-change="handleSelectionChange"
-          @header-dragend="handleHeaderDragend"
-          v-loading="loading"
+    <div class="user-container" :class="{ deptClosed: !deptTreeOpen }">
+      <!-- 搜索 -->
+      <div class="search-container" v-if="searchVisible">
+        <el-form
+          :inline="true"
+          :model="searchForm"
+          class="search-form"
+          label-width="68px"
+          ref="queryRef"
         >
-          <el-table-column type="selection" width="40" />
-          <el-table-column
-            v-for="(item, index) in visibleColumns"
-            :prop="item.columnValue"
-            :key="item.columnValue"
-            :width="item.width"
-            show-overflow-tooltip
-          >
-            <template #header>
-              <span class="column-header" v-if="item.visible">{{ item.columnName }}</span>
-            </template>
-            <template #default="scope">
-              <a
-                v-if="item.columnValue === 'loginName'"
-                style="cursor: pointer; color: #337ab7"
-                @click.prevent="getUserInfo(scope.row.userId)"
-                >{{ scope.row.loginName }}</a
-              >
-              <el-switch
-                v-else-if="item.columnValue === 'status'"
-                v-model="scope.row.status"
-                active-value="0"
-                inactive-value="1"
-                @change="handleStatusChange(scope.row)"
+          <el-form-item label="用户名称" prop="keyword">
+            <el-input
+              v-model="searchForm.keyword"
+              placeholder="请输入用户名称"
+              clearable
+              style="width: 240px"
+            />
+          </el-form-item>
+          <el-form-item label="手机号码" prop="phoneNumber">
+            <el-input
+              v-model="searchForm.phoneNumber"
+              placeholder="请输入手机号码"
+              clearable
+              style="width: 240px"
+            />
+          </el-form-item>
+          <el-form-item label="状态" prop="status">
+            <el-select
+              v-model="searchForm.status"
+              placeholder="请选择用户状态"
+              clearable
+              style="width: 240px"
+            >
+              <el-option
+                v-for="item in statusOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
               />
-              <span v-else-if="item.columnValue === 'deptName'">{{
-                scope.row.dept?.deptName
-              }}</span>
-              <span v-else>{{ scope.row[item.columnValue] }}</span>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="操作">
-            <template #default="scope">
-              <el-tooltip class="box-item" effect="dark" content="修改" placement="top">
-                <el-button type="primary" link @click="handleEdit(scope.row)">
-                  <el-icon><Edit /></el-icon>
-                </el-button>
-              </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="删除" placement="top">
-                <el-button type="primary" link @click="handleDelete(scope.row)">
-                  <el-icon><Delete /></el-icon>
-                </el-button>
-              </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="重置密码" placement="top">
-                <el-button type="primary" link disabled>
-                  <el-icon><Key /></el-icon>
-                </el-button>
-              </el-tooltip>
-              <el-tooltip class="box-item" effect="dark" content="分配角色" placement="top">
-                <el-button type="primary" link disabled>
-                  <el-icon><CircleCheck /></el-icon>
-                </el-button>
-              </el-tooltip>
-            </template>
-          </el-table-column>
-        </el-table>
-        <div class="page-container">
-          <el-pagination
-            :current-page="searchForm.pageNum"
-            :page-size="searchForm.pageSize"
-            :page-sizes="[100, 200, 300, 400]"
-            :size="searchForm.pageSize"
-            layout="total, sizes, prev, pager, next, jumper"
-            :total="total"
-            background
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
+            </el-select>
+          </el-form-item>
+          <el-form-item label="创建时间">
+            <el-date-picker
+              v-model="dateRange"
+              type="daterange"
+              range-separator="-"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              :size="size"
+              style="width: 240px"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="getList"
+              ><el-icon><Search /></el-icon>搜索</el-button
+            >
+            <el-button @click="resetSearchhForm"
+              ><el-icon><Refresh /></el-icon>重置</el-button
+            >
+          </el-form-item>
+        </el-form>
+      </div>
+      <!-- 用户列表 -->
+      <div class="list-table">
+        <!-- 功能按键 -->
+        <div class="btn-container" style="display: flex">
+          <el-row :gutter="10">
+            <el-col :span="1.5">
+              <el-button type="primary" plain @click="handleAdd"
+                ><el-icon><Plus /></el-icon>新增</el-button
+              >
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="success"
+                plain
+                :disabled="selectionList.length !== 1"
+                @click="handleEdit"
+                ><el-icon><Edit /></el-icon>修改</el-button
+              >
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                type="danger"
+                plain
+                :disabled="selectionList.length === 0"
+                @click="handleDelete"
+                ><el-icon><Delete /></el-icon>删除</el-button
+              >
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="info" plain @click="openImport"
+                ><el-icon><Upload /></el-icon>导入</el-button
+              >
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="warning" plain @click="handleExport"
+                ><el-icon><Download /></el-icon>导出</el-button
+              >
+            </el-col>
+          </el-row>
+          <!-- 右侧工具栏 -->
+          <right-toolbar
+            class="right-toolbar"
+            v-model:columns="columns"
+            v-model:searchVisible="searchVisible"
+            storageKey="project-man-user-table-config"
+            ref="right-toolbar"
+            @queryTable="getList"
           />
         </div>
-      </div>
-    </div>
+        <!-- 表格 -->
+        <div class="table-container">
+          <el-table
+            :data="userList"
+            border
+            style="width: 100%"
+            @selection-change="handleSelectionChange"
+            @header-dragend="handleHeaderDragend"
+            v-loading="loading"
+          >
+            <el-table-column type="selection" width="40" />
+            <el-table-column
+              v-for="(item, index) in visibleColumns"
+              :prop="item.columnValue"
+              :key="item.columnValue"
+              :width="item.width"
+              show-overflow-tooltip
+            >
+              <template #header>
+                <span class="column-header" v-if="item.visible">{{ item.columnName }}</span>
+              </template>
+              <template #default="scope">
+                <a
+                  v-if="item.columnValue === 'loginName'"
+                  style="cursor: pointer; color: #337ab7"
+                  @click.prevent="getUserInfo(scope.row.userId)"
+                  >{{ scope.row.loginName }}</a
+                >
+                <el-switch
+                  v-else-if="item.columnValue === 'status'"
+                  v-model="scope.row.status"
+                  active-value="0"
+                  inactive-value="1"
+                  @change="handleStatusChange(scope.row)"
+                />
+                <span v-else-if="item.columnValue === 'deptName'">{{
+                  scope.row.dept?.deptName
+                }}</span>
+                <span v-else>{{ scope.row[item.columnValue] }}</span>
+              </template>
+            </el-table-column>
 
-    <!-- 用户信息 -->
-    <user-view-drawer ref="userViewRef" />
+            <el-table-column label="操作">
+              <template #default="scope">
+                <el-tooltip class="box-item" effect="dark" content="修改" placement="top">
+                  <el-button type="primary" link @click="handleEdit(scope.row)">
+                    <el-icon><Edit /></el-icon>
+                  </el-button>
+                </el-tooltip>
+                <el-tooltip class="box-item" effect="dark" content="删除" placement="top">
+                  <el-button type="primary" link @click="handleDelete(scope.row)">
+                    <el-icon><Delete /></el-icon>
+                  </el-button>
+                </el-tooltip>
+                <el-tooltip class="box-item" effect="dark" content="重置密码" placement="top">
+                  <el-button type="primary" link disabled>
+                    <el-icon><Key /></el-icon>
+                  </el-button>
+                </el-tooltip>
+                <el-tooltip class="box-item" effect="dark" content="分配角色" placement="top">
+                  <el-button type="primary" link @click="handleAuthRole(scope.row)">
+                    <el-icon><CircleCheck /></el-icon>
+                  </el-button>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div class="page-container">
+            <el-pagination
+              :current-page="searchForm.pageNum"
+              :page-size="searchForm.pageSize"
+              :page-sizes="[100, 200, 300, 400]"
+              :size="searchForm.pageSize"
+              layout="total, sizes, prev, pager, next, jumper"
+              :total="total"
+              background
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 用户信息 -->
+      <user-view-drawer ref="userViewRef" />
+    </div>
 
     <!-- 新增/编辑用户弹窗 -->
     <el-dialog v-model="open" :title="title" width="600">
       <el-form
-        v-model="form"
+        :model="form"
         label-width="auto"
         style="max-width: 600px"
         :rules="rules"
@@ -362,6 +366,7 @@ import {
 } from '@/api/system/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import UserViewDrawer from './view.vue'
+import GroupTree from './groupTree.vue'
 const statusOptions = ref([
   { value: '0', label: '正常' },
   { value: '1', label: '停用' },
@@ -421,6 +426,10 @@ const visibleColumns = computed(() => {
 })
 //表格的加载状态
 const loading = ref(false)
+//部门树展开状态
+const deptTreeOpen = ref(true)
+const route = useRoute()
+const router = useRouter()
 
 //重置查询表单
 function resetSearchhForm() {
@@ -479,26 +488,28 @@ function handleAdd() {
 //提交表单
 function submitForm() {
   proxy.$refs['userRef'].validate((valid) => {
-    if (form.value.userId != undefined) {
-      //编辑
-      update(form.value).then((res) => {
-        ElMessage({
-          type: 'success',
-          message: '编辑成功！',
+    if (valid) {
+      if (form.value.userId != undefined) {
+        //编辑
+        update(form.value).then((res) => {
+          ElMessage({
+            type: 'success',
+            message: '编辑成功！',
+          })
+          cancel()
+          getList()
         })
-        cancel()
-        getList()
-      })
-    } else {
-      //新增
-      add(form.value).then((res) => {
-        ElMessage({
-          type: 'success',
-          message: '新增成功！',
+      } else {
+        //新增
+        add(form.value).then((res) => {
+          ElMessage({
+            type: 'success',
+            message: '新增成功！',
+          })
+          cancel()
+          getList()
         })
-        cancel()
-        getList()
-      })
+      }
     }
   })
 }
@@ -674,6 +685,22 @@ function handleCurrentChange(val) {
   searchForm.value.pageNum = val
   getList()
 }
+//收起或展开部门树
+function closeSide(val) {
+  deptTreeOpen.value = val
+}
+//点击部门
+function clickDept(id) {
+  if (id !== undefined) {
+    searchForm.value.deptId = id
+    getList()
+  }
+}
+//打开用户授权角色连接
+function handleAuthRole(row) {
+  const userId = row.userId
+  router.push('/system/user-auth/role/' + userId)
+}
 onMounted(() => {
   //加载用户列表
   getList()
@@ -685,5 +712,16 @@ onMounted(() => {
 }
 .upload-demo.hidden-upload :deep(.el-upload-list) {
   margin: 10px;
+}
+.user-container {
+  margin-left: 250px;
+  transition: margin-left 0.28s;
+}
+.user-container.deptClosed {
+  margin-left: 25px;
+  transition: margin-left 0.28s;
+}
+.search-container {
+  padding-top: 20px;
 }
 </style>

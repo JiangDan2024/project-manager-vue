@@ -4,7 +4,7 @@ function authPermission(permission) {
   const all_permission = '*:*:*'
   const permissionList = useUserStore().permissions
   if (permissionList && permissionList.length > 0) {
-    return permissions.some((v) => {
+    return permissionList.some((v) => {
       return all_permission === v || v === permission
     })
   } else {

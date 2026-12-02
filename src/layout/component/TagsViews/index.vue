@@ -59,7 +59,7 @@
       <li v-if="!isLastView(selectedTag)" @click="closeRightTags(selectedTag)">
         <el-icon><Close /></el-icon>关闭右侧
       </li>
-      <li @click="closeAllTags()">
+      <li @click="closeAllTags(selectedTag)">
         <el-icon><Close /></el-icon>关闭全部
       </li>
     </ul>
@@ -266,15 +266,30 @@ function isLastView(tag) {
 }
 //关闭左侧页签
 function closeLeftTags(tag) {
-  proxy.$tab.closeLeftPage(tag)
+  proxy.$tab.closeLeftPage(tag).then((res) => {
+    if (affixTags.value.some((tag) => tag.path === route.path)) {
+      return
+    }
+    proxy.$tab.toLastView(res, tag)
+  })
 }
 //关闭右侧页签
 function closeRightTags(tag) {
-  proxy.$tab.closeRightPage(tag)
+  proxy.$tab.closeRightPage(tag).then((res) => {
+    if (affixTags.value.some((tag) => tag.path === route.path)) {
+      return
+    }
+    proxy.$tab.toLastView(res, tag)
+  })
 }
 //关闭所有页签
-function closeAllTags() {
-  proxy.$tab.closeAllPage()
+function closeAllTags(view) {
+  proxy.$tab.closeAllPage().then((res) => {
+    if (affixTags.value.some((tag) => tag.path === route.path)) {
+      return
+    }
+    proxy.$tab.toLastView(res, view)
+  })
 }
 
 function closeMenu() {

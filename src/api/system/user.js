@@ -73,3 +73,11 @@ export function exportExcel(data) {
     data: formData,
   })
 }
+//为用户授权角色
+export function authRoles(data) {
+  return request({
+    url: '/sys/user/authRoles',
+    method: 'post',
+    data: data,
+  })
+}

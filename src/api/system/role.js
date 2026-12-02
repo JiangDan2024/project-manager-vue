@@ -56,3 +56,46 @@ export function exportExcel(data) {
     responseType: 'blob',
   })
 }
+
+//获取授权的用户
+export function allocatedList(query) {
+  return request({
+    url: '/sys/role/authUser/allocatedList',
+    method: 'get',
+    params: query,
+  })
+}
+
+//获得未授权的用户
+export function unallocatedList(query) {
+  return request({
+    url: '/sys/role/authUser/unallocatedList',
+    method: 'get',
+    params: query,
+  })
+}
+//批量授权用户
+export function authUsers(data) {
+  return request({
+    url: '/sys/role/authUser/selectAll',
+    method: 'post',
+    data: data,
+  })
+}
+
+//取消某个用户授权
+export function cancelAuth(data) {
+  return request({
+    url: '/sys/role/authUser/cancel',
+    method: 'put',
+    data: data,
+  })
+}
+//批量取消授权
+export function cancelAllAuth(data) {
+  return request({
+    url: '/sys/role/authUser/cancelAll',
+    method: 'put',
+    data: data,
+  })
+}

@@ -38,7 +38,6 @@ const sidebarRouters = userPermissionStore().sidebarRouters
 const route = useRoute()
 //获取当前目录
 const activeMenu = computed(() => {
-  console.dir(route)
   const { meta, path } = route
   if (meta.activeMenu) {
     return meta.activeMenu

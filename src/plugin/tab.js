@@ -49,6 +49,13 @@ export default {
       }
     }
   },
+  //关闭当前页签，打开指定页签
+  closeCurrentTag(obj) {
+    useTagsViewStore().delView(router.currentRoute.value)
+    if (obj !== undefined) {
+      return router.push(obj)
+    }
+  },
   //关闭所有tag页签
   closeAllPage() {
     return useTagsViewStore().delAllView()

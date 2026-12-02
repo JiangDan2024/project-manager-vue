@@ -2,22 +2,22 @@
   <div class="total-container">
     <!-- 搜索区 -->
     <div class="search-container" v-if="searchVisible">
-      <el-form :inline="true" :model="searchForm" label-width="68px">
-        <el-form-item label="角色名称" props="keyword">
+      <el-form :inline="true" :model="searchForm" label-width="68px" ref="searchRoleRef">
+        <el-form-item label="角色名称" prop="keyword">
           <el-input
             v-model="searchForm.keyword"
             placeholder="请输入角色名称"
             style="width: 240px"
           ></el-input>
         </el-form-item>
-        <el-form-item label="权限字符" props="roleKey">
+        <el-form-item label="权限字符" prop="roleKey">
           <el-input
             v-model="searchForm.roleKey"
             placeholder="请输入权限字符"
             style="width: 240px"
           ></el-input>
         </el-form-item>
-        <el-form-item label="状态" props="status">
+        <el-form-item label="状态" prop="status">
           <el-select v-model="searchForm.status" style="width: 240px">
             <el-option
               v-for="option in statusOptions"
@@ -117,7 +117,7 @@
                 </el-button>
               </el-tooltip>
               <el-tooltip class="box-item" effect="dark" content="分配用户" placement="top">
-                <el-button type="primary" link disabled>
+                <el-button type="primary" link @click="handleRoleAuth(scope.row)">
                   <el-icon><User /></el-icon>
                 </el-button>
               </el-tooltip>
@@ -165,7 +165,11 @@
         </el-form-item>
         <el-form-item label="菜单权限">
           <div class="above-menus">
-            <el-checkbox label="展开/折叠" v-model="expandAll" />
+            <el-checkbox
+              label="展开/折叠"
+              v-model="expandAll"
+              @change="handleCheckedTreeExpand($event)"
+            />
             <el-checkbox label="全选/全不选" v-model="allChecked" @change="allCheckOrNot" />
             <el-checkbox label="父子联动" v-model="checkStrictly" />
           </div>
@@ -263,6 +267,8 @@ const allChecked = ref(false)
 const treeRef = ref<TreeInstance>()
 const selected = ref([])
 const defaultCheckedKeys = ref([])
+const router = useRouter()
+
 function getList() {
   loading.value = true
   queryByPage(proxy.addDateRange(searchForm.value, dateRange.value)).then((res) => {
@@ -310,32 +316,36 @@ function insertChildrenKey(menu) {
 }
 //提交表单
 function handleSubmit() {
-  form.value.menuIds = treeRef.value!.getCheckedKeys(false)
-  if (form.value.roleId === undefined || form.value.roleId === null) {
-    //新增
-    addRole(form.value).then((res) => {
-      //关闭弹窗
-      open.value = false
-      //重置表单
-      cancelSubmit()
-      ElMessage({
-        message: '新增成功！',
-        type: 'success',
-      })
-      getList()
-    })
-  } else {
-    //编辑
-    editRole(form.value).then((res) => {
-      open.value = false
-      cancelSubmit()
-      ElMessage({
-        message: '编辑成功！',
-        type: 'success',
-      })
-      getList()
-    })
-  }
+  proxy.$refs['formRef'].validate((valid) => {
+    if (valid) {
+      form.value.menuIds = treeRef.value!.getCheckedKeys(false)
+      if (form.value.roleId === undefined || form.value.roleId === null) {
+        //新增
+        addRole(form.value).then((res) => {
+          //关闭弹窗
+          open.value = false
+          //重置表单
+          cancelSubmit()
+          ElMessage({
+            message: '新增成功！',
+            type: 'success',
+          })
+          getList()
+        })
+      } else {
+        //编辑
+        editRole(form.value).then((res) => {
+          open.value = false
+          cancelSubmit()
+          ElMessage({
+            message: '编辑成功！',
+            type: 'success',
+          })
+          getList()
+        })
+      }
+    }
+  })
 }
 //重置表单
 function cancelSubmit() {
@@ -351,6 +361,10 @@ function resetForm() {
     roleSort: 0,
     status: '0',
   }
+  expandAll.value = false
+  checkStrictly.value = false
+  allChecked.value = false
+  treeRef.value!.setCheckedKeys([], false)
   proxy.resetForm('formRef')
 }
 //更新选中行
@@ -443,6 +457,24 @@ function handleSizeChange(val) {
 function handleCurrentChange(val) {
   searchForm.value.pageNum = val
   getList()
+}
+//跳转授权用户页面
+function handleRoleAuth(row) {
+  const roleId = row.roleId
+  router.push('/system/role-auth/user/' + roleId)
+}
+//重置查询表单
+function resetQuery() {
+  dateRange.value = []
+  proxy.resetForm('searchRoleRef')
+  getList()
+}
+//展开/折叠
+function handleCheckedTreeExpand(e) {
+  let treeList = menuTree.value
+  for (let i = 0; i < treeList.length; i++) {
+    treeRef.value.store.nodesMap[treeList[i].id].expanded = e
+  }
 }
 getList()
 </script>
